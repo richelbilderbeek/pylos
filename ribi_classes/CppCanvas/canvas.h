@@ -20,8 +20,6 @@ struct Canvas
   Canvas();
   virtual ~Canvas() noexcept {}
 
-  //From http://www.richelbilderbeek.nl/CppGetAsciiArtGradient.htm
-  static std::vector<char> GetAsciiArtGradient() noexcept;
 
   ///Obtain the height of the canvas is characters
   virtual int GetHeight() const noexcept = 0;
@@ -29,8 +27,6 @@ struct Canvas
   ///Obtain the version of this class
   static std::string GetVersion() noexcept;
 
-  ///Obtain the version history of this class
-  static std::vector<std::string> GetVersionHistory() noexcept;
 
   ///Obtain the width of the canvas is characters
   virtual int GetWidth() const noexcept = 0;

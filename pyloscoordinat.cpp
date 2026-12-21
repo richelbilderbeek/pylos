@@ -19,8 +19,6 @@ along with this program.If not, see <http://www.gnu.org/licenses/>.
 //From http://www.richelbilderbeek.nl/CppPylos.htm
 //---------------------------------------------------------------------------
 
-
-
 #include "pyloscoordinat.h"
 
 #include <algorithm>
@@ -28,8 +26,6 @@ along with this program.If not, see <http://www.gnu.org/licenses/>.
 
 #include <boost/lexical_cast.hpp>
 #include <boost/numeric/conversion/cast.hpp>
-
-
 
 ribi::pylos::Coordinat::Coordinat(
   const int layer,
@@ -78,13 +74,6 @@ const std::vector<ribi::pylos::Coordinat> ribi::pylos::GetAllCoordinats() noexce
 std::string ribi::pylos::Coordinat::GetVersion() noexcept
 {
   return "2.0";
-}
-
-std::vector<std::string> ribi::pylos::Coordinat::GetVersionHistory() noexcept
-{
-  return {
-    "2012-05-05: version 2.0: initial release version"
-  };
 }
 
 bool ribi::pylos::Coordinat::IsValid() const noexcept
@@ -181,7 +170,6 @@ const std::vector<std::vector<ribi::pylos::Coordinat> > ribi::pylos::GetSquares(
   const int x = c.GetX();
   const int y = c.GetY();
   const int sz = 4 - layer;
-
 
   if (x > 0 && y > 0)
   {

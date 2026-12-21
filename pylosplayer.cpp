@@ -39,11 +39,10 @@ ribi::pylos::Player ribi::pylos::ToPlayer(const PositionState& state)
   switch (state)
   {
     case PositionState::player1: return Player::player1;
-    case PositionState::player2: return Player::player2;
     default: break;
   }
-  assert(!"Should not get here");
-  throw std::logic_error("Cannot convert this PositionState to a Player");
+  assert(state == PositionState::player2);
+  return Player::player2;
 }
 
 bool ribi::pylos::operator==(const Player& player, const PositionState& state)
@@ -51,9 +50,10 @@ bool ribi::pylos::operator==(const Player& player, const PositionState& state)
   switch (player)
   {
     case Player::player1: return state == PositionState::player1;
-    case Player::player2: return state == PositionState::player2;
+    default: break;
   }
-  return false;
+  assert(player == Player::player2);
+  return state == PositionState::player2;
 }
 
 bool ribi::pylos::operator!=(const Player& player, const PositionState& state)

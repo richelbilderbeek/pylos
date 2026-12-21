@@ -16,9 +16,6 @@
 //#include <QRegExp>
 #include <QRegularExpression>
 
-
-#include "canvascolorsystems.h"
-#include "canvascoordinatsystems.h"
 //#include "fileio.h"
 
 ribi::Canvas::Canvas()
@@ -26,21 +23,9 @@ ribi::Canvas::Canvas()
 
 }
 
-std::vector<char> ribi::Canvas::GetAsciiArtGradient() noexcept
-{
-  return { 'M','N','m','d','h','y','s','o','+','/',':','-','.','`',' ' };
-}
-
 std::string ribi::Canvas::GetVersion() noexcept
 {
   return "1.0";
-}
-
-std::vector<std::string> ribi::Canvas::GetVersionHistory() noexcept
-{
-  return {
-    "2014-01-10: version 1.0: initial version, split up from DrawCanvas"
-  };
 }
 
 template <class Container>

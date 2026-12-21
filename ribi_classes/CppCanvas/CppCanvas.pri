@@ -4,16 +4,12 @@ INCLUDEPATH += \
 SOURCES += \
     $$PWD/canvas.cpp \
     $$PWD/canvascolorsystem.cpp \
-    $$PWD/canvascoordinatsystem.cpp \
-    $$PWD/canvascoordinatsystems.cpp \
-    $$PWD/canvascolorsystems.cpp
+    $$PWD/canvascoordinatsystem.cpp
 
 HEADERS  += \
     $$PWD/canvas.h \
     $$PWD/canvascolorsystem.h \
-    $$PWD/canvascoordinatsystem.h \
-    $$PWD/canvascoordinatsystems.h \
-    $$PWD/canvascolorsystems.h
+    $$PWD/canvascoordinatsystem.h
 
 OTHER_FILES += \
     $$PWD/Licence.txt

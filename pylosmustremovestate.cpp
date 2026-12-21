@@ -11,10 +11,10 @@ ribi::pylos::MustRemoveState ribi::pylos::ToMustRemoveState(const Player& player
   switch (player)
   {
     case Player::player1: return MustRemoveState::player1;
-    case Player::player2: return MustRemoveState::player2;
+    default: break;
   }
-  assert(!"Unknown value for Player");
-  throw std::logic_error("Unknown value for Player");
+  assert(player == Player::player2);
+  return MustRemoveState::player2;
 }
 
 std::string ribi::pylos::ToStr(const MustRemoveState state)
@@ -23,10 +23,10 @@ std::string ribi::pylos::ToStr(const MustRemoveState state)
   {
     case MustRemoveState::player1: return "player1";
     case MustRemoveState::player2: return "player2";
-    case MustRemoveState::no: return "no";
+    default: break;
   }
-  assert(!"Unknown value for MustRemoveState");
-  throw std::logic_error("Unknown value for MustRemoveState");
+  assert(state == MustRemoveState::no);
+  return "no";
 }
 
 bool ribi::pylos::operator!(const MustRemoveState& state)

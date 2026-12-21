@@ -1,15 +1,13 @@
 include($$PWD/ribi_classes/CppAbout/CppAbout.pri)
-include($$PWD/ribi_classes/CppFileIo/CppFileIo.pri)
 include($$PWD/ribi_classes/CppHelp/CppHelp.pri)
 include($$PWD/ribi_classes/CppMenuDialog/CppMenuDialog.pri)
 include($$PWD/ribi_classes/CppCanvas/CppCanvas.pri)
-include($$PWD/dot_matrix/DotMatrix.pri)
 include(Pylos.pri)
 include($$PWD/ribi_classes/CppTextCanvas/CppTextCanvas.pri)
 include(PylosConsole.pri)
 include(PylosConsoleTest.pri)
 
-SOURCES += main_test.cpp
+SOURCES += main_test.cpp ribi_classes_test.cpp pylosplay_test.cpp
 
 
 CONFIG += c++17

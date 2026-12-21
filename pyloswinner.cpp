@@ -31,8 +31,8 @@ std::string ribi::pylos::ToStr(const Winner winner)
   {
     case Winner::player1: return "player1";
     case Winner::player2: return "player2";
-    case Winner::none: return "none";
+    default: break;
   }
-  assert(!"Cannot convert this Winner to a std::string");
-  throw std::logic_error("Cannot convert this Winner to a std::string");
+  assert(winner == Winner::none);
+  return "none";
 }

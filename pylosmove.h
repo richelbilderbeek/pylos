@@ -33,7 +33,6 @@ struct Move
   static std::string GetVersion() noexcept;
 
   ///Obtain this class its version history
-  static std::vector<std::string> GetVersionHistory() noexcept;
 
   ///Test if this Move is valid
   bool IsValid() const noexcept;

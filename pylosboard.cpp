@@ -16,8 +16,6 @@
 #error pylos::Game must not be defined for a pylos::Board
 #endif
 
-
-
 ribi::pylos::Board::Board() noexcept
   : m_board(CreateEmptyBoard())
 {
@@ -398,23 +396,13 @@ std::string ribi::pylos::Board::GetVersion() noexcept
   return "2.0";
 }
 
-std::vector<std::string> ribi::pylos::Board::GetVersionHistory() noexcept
-{
-  std::vector<std::string> v;
-  v.push_back("2012-05-05: version 2.0: initial release version");
-  return v;
-}
-
 ribi::pylos::Winner ribi::pylos::Board::GetWinner() const noexcept
 {
   if (Get(Coordinat(3,0,0)) != PositionState::empty)
   {
-    switch (Get(Coordinat(3,0,0)))
-    {
-      case PositionState::player1: return Winner::player1;
-      case PositionState::player2: return Winner::player2;
-      default: assert(!"Should not get here");
-    }
+    return Get(Coordinat(3,0,0)) == PositionState::player1
+      ? Winner::player1
+      : Winner::player2;
   }
   if (Count(PositionState::player1)==15  && !CanDoSomething(Player::player1)) return Winner::player2;
   if (Count(PositionState::player2)==15  && !CanDoSomething(Player::player2)) return Winner::player1;
@@ -466,22 +454,13 @@ void ribi::pylos::Board::Remove(const Coordinat& c, const Player player)
 void ribi::pylos::Board::Remove(const std::vector<Coordinat>& v, const Player player)
 {
   assert(CanRemove(v,player));
-  //Proper ordering: v[0] must be marble above
-  if (v.size() == 2 && v[0].GetLayer() < v[1].GetLayer())
+  //Proper ordering: the marble above is removed first
+  std::vector<Coordinat> w(v);
+  if (w.size() == 2 && w[0].GetLayer() < w[1].GetLayer()) std::swap(w[0], w[1]);
+  for (const Coordinat& c: w)
   {
-    std::vector<Coordinat> w(v);
-    std::swap(w[0],w[1]);
-    Remove(w,player);
-    return;
+    Remove(c,player);
   }
-  //Assert proper ordering
-  assert(v.size() == 1 || v[0].GetLayer() >= v[1].GetLayer());
-  std::for_each(v.begin(),v.end(),
-    [this,player](const Coordinat& c)
-    {
-      Remove(c,player);
-    }
-  );
 }
 
 std::string ribi::pylos::Board::ToStr() const noexcept
@@ -557,7 +536,6 @@ boost::shared_ptr<ribi::TextCanvas> ribi::pylos::Board::ToTextCanvas() const noe
 
   return canvas;
 }
-
 
 void ribi::pylos::Board::Transfer(
     const Coordinat& from,

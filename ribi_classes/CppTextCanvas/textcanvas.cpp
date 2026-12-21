@@ -1,6 +1,5 @@
 
 
-
 #include "textcanvas.h"
 
 #include <iostream>
@@ -11,11 +10,6 @@
 #include <iterator>
 
 #include <boost/math/constants/constants.hpp>
-
-#include "dotmatrixstring.h"
-
-
-
 
 ribi::TextCanvas::TextCanvas(
   const int width,
@@ -74,13 +68,6 @@ bool ribi::TextCanvas::IsInRange(const int x, const int y) const noexcept
 std::string ribi::TextCanvas::GetVersion() noexcept
 {
   return "1.0";
-}
-
-std::vector<std::string> ribi::TextCanvas::GetVersionHistory() noexcept
-{
-  return {
-    "2014-01-09: version 1.0: initial version"
-  };
 }
 
 void ribi::TextCanvas::PutCanvas(
@@ -147,7 +134,6 @@ std::string ribi::TextCanvas::ToString() const noexcept
   }
   return s;
 }
-
 
 std::vector<std::string> ribi::TextCanvas::ToStrings() const noexcept
 {

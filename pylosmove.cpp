@@ -76,13 +76,6 @@ std::string ribi::pylos::Move::GetVersion() noexcept
   return "2.0";
 }
 
-std::vector<std::string> ribi::pylos::Move::GetVersionHistory() noexcept
-{
-  return {
-    "2012-05-05: version 2.0: initial release version"
-  };
-}
-
 bool ribi::pylos::Move::IsValid() const noexcept
 {
   return
@@ -108,7 +101,7 @@ std::string ribi::pylos::Move::ToStr() const noexcept
   if (m_remove.size() == 2)
   {
     s+=" !";
-    s+=m_remove[0].ToStr();
+    s+=m_remove[1].ToStr();
   }
   return s;
 }

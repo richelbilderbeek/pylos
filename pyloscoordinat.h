@@ -25,7 +25,6 @@ struct Coordinat
   static std::string GetVersion() noexcept;
 
   ///Obtain this class its version history
-  static std::vector<std::string> GetVersionHistory() noexcept;
 
   ///Obtain this coordinat its X coordinat
   ///0: Left

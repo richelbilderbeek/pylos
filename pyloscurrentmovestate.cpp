@@ -5,8 +5,6 @@
 #include <cassert>
 #include <iostream>
 
-
-
 ribi::pylos::CurrentMoveState::CurrentMoveState() noexcept
   : m_current_move{},
     m_must_remove(MustRemoveState::no)
@@ -17,13 +15,6 @@ ribi::pylos::CurrentMoveState::CurrentMoveState() noexcept
 std::string ribi::pylos::CurrentMoveState::GetVersion() noexcept
 {
   return "2.0";
-}
-
-std::vector<std::string> ribi::pylos::CurrentMoveState::GetVersionHistory() noexcept
-{
-  return {
-    "2012-05-05: version 2.0: initial release version"
-  };
 }
 
 bool ribi::pylos::CurrentMoveState::IsMoveMove() const

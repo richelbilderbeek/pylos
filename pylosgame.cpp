@@ -1,6 +1,5 @@
 
 
-
 #include "pylosgame.h"
 
 #include <algorithm>
@@ -16,9 +15,6 @@
 #include "pyloscurrentmovestate.h"
 
 #include "pylosmove.h"
-
-
-
 
 ribi::pylos::Game::Game(const Game& rhs)
   : m_board(rhs.m_board->Clone()),
@@ -47,13 +43,6 @@ bool ribi::pylos::Game::CanDo(const pylos::Move& m) const
 bool ribi::pylos::Game::CanDo(const std::string& s) const
 {
   return m_board->CanDo(s,m_current_player);
-}
-
-bool ribi::pylos::Game::CanRemove(const Coordinat& c) const
-{
-  if (m_board->Get(c) != m_current_player) return false;
-
-  return m_board->CanRemove( std::vector<Coordinat>(1,c), m_current_player);
 }
 
 bool ribi::pylos::Game::CanRemove(const std::vector<Coordinat>& v) const
@@ -128,17 +117,6 @@ ribi::pylos::Player ribi::pylos::Game::GetCurrentTurn() const noexcept
 std::string ribi::pylos::Game::GetVersion() noexcept
 {
   return "2.0";
-}
-
-std::vector<std::string> ribi::pylos::Game::GetVersionHistory() noexcept
-{
-  return {
-    "2010-09-19: version 0.1: initial version",
-    "2010-09-21: version 0.2: use of Coordinat",
-    "2010-09-21: version 0.3: added Move",
-    "2010-09-22: version 1.0: fixed bug in Coordinat, added move history",
-    "2012-05-05: version 2.0: major achitectural rewrite"
-  };
 }
 
 ribi::pylos::Winner ribi::pylos::Game::GetWinner() const noexcept

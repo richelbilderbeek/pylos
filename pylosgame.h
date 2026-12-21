@@ -90,7 +90,6 @@ struct Game
   static std::string GetVersion() noexcept;
 
   ///Obtain this class its version history
-  static std::vector<std::string> GetVersionHistory() noexcept;
 
   ///GetWinner returns the winner.
   Winner GetWinner() const noexcept;
@@ -113,7 +112,6 @@ struct Game
   ///the current player must remove some marbles
   void Set(const Coordinat& c);
 
-
   ///ToStr converts Game its contents to a std::string
   //const std::string ToStr() const = 0;
 
@@ -133,10 +131,6 @@ struct Game
   Player m_current_player;
   std::vector<pylos::Move> m_move_history;
 
-  ///CanRemove specifies if current player can remove
-  ///the marble at the requested position.
-  bool CanRemove(const Coordinat& c) const;
-
   ///Remove lets the current player remove one marble.
   void Remove(const Coordinat& c);
 
@@ -149,7 +143,6 @@ struct Game
 
 bool operator==(const Game& lhs, const Game& rhs);
 bool operator!=(const Game& lhs, const Game& rhs);
-std::ostream& operator<<(std::ostream& os,const Game& p);
 
 ///CanLoadPylos determines if loading a Pylos game from file
 ///will be successfull

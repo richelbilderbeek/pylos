@@ -85,7 +85,6 @@ struct Board
   static std::string GetVersion() noexcept;
 
   ///Obtain this class its version history
-  static std::vector<std::string> GetVersionHistory() noexcept;
 
   ///Return the possible winner
   Winner GetWinner() const noexcept;

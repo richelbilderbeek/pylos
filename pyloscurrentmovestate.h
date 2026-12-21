@@ -36,7 +36,6 @@ struct CurrentMoveState
   static std::string GetVersion() noexcept;
 
   ///Obtain this class its version history
-  static std::vector<std::string> GetVersionHistory() noexcept;
 
 
   ///Is it unknown what kind of Move this is?
