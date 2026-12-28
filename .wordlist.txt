@@ -16,3 +16,6 @@ Zensical
 codecov
 io
 STL
+Devlog
+devlog
+itchio
