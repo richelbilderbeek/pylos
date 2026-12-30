@@ -1,44 +1,32 @@
-# Building
+# Build
 
-Requires Qt and a C++17 compiler.
+Pylos is programmed in C++17 and [Qt 6](https://www.qt.io).
 
-The code the game uses from other repositories is copied into this one:
-
-- [DotMatrix](https://github.com/richelbilderbeek/DotMatrix), in the `dot_matrix` folder
-- [RibiClasses](https://github.com/richelbilderbeek/RibiClasses), in the `ribi_classes` folder
-
-There are multiple projects:
-
-Project file             | Description
--------------------------|-------------------------------
-`PylosDesktop.pro`       | The game, with a Qt desktop GUI
-`PylosWebAssembly.pro`   | The game, for Qt 6 desktop and WebAssembly
-`PylosConsole.pro`       | The game, console version
-`TestPylosDesktop.pro`   | Tests, with a Qt desktop GUI
-`PylosConsoleTest.pro`   | Tests, console version
-
-To build a project, run `qmake` on its project file, then `make`:
+On Debian or Ubuntu:
 
 ```bash
-qmake PylosDesktop.pro
+sudo apt install build-essential qt6-base-dev
+qmake6 pylos.pro
 make
+./pylos
 ```
 
-## WebAssembly
-
-`PylosWebAssembly.pro` builds the version that can be
-[played online](play.md).
-It needs only the `dot_matrix` and `ribi_classes` folders
-and the Boost headers.
-
-Use the `qmake` from a single-threaded Qt for WebAssembly
-installation, with the matching
-[Emscripten](https://doc.qt.io/qt-6/wasm.html) version:
+To build and run the tests:
 
 ```bash
-[path to Qt for WebAssembly]/bin/qmake PylosWebAssembly.pro
+qmake6 pylos_test.pro
 make
+./pylos_test
 ```
 
-[GitHub Actions](https://github.com/richelbilderbeek/pylos/blob/main/.github/workflows/create_zensical_website.yaml)
-builds the WebAssembly version and puts it on this website.
+To build the Debian package:
+
+```bash
+sudo apt install build-essential debhelper qt6-base-dev
+dpkg-buildpackage --build=binary --no-sign
+```
+
+To work on the game in Qt Creator, open `pylos.pro`.
+
+See the workflow `.github/workflows/build_game.yaml`
+for how the browser and Windows versions are built.

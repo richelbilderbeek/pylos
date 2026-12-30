@@ -19,3 +19,13 @@ STL
 Devlog
 devlog
 itchio
+GPL
+GoatCounter
+README
+Debian
+Ubuntu
+richelbilderbeek
+github
+https
+unzip
+pylos

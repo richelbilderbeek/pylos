@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Pylos
+GenericName=Board game
+Comment=Build a pyramid of marbles
+Exec=/usr/games/pylos
+Icon=pylos
+Terminal=false
+Categories=Game;BoardGame;
+Keywords=pylos;pyraos;marbles;pyramid;strategy;board;

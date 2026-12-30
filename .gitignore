@@ -31,3 +31,24 @@ site/
 docs/game/
 build/
 itch_build
+/docs/pylos.deb
+
+# Generated when building the Debian package
+/debian/.debhelper/
+/debian/pylos/
+/debian/debhelper-build-stamp
+/debian/files
+/debian/*.substvars
+*.gcda
+*.gcno
+/pylos
+/pylos_test
+/docs/pylos_windows.zip
+moc_*
+qrc_*
+Makefile
+.qmake.stash
+*.o
+__pycache__/
+/docs/game/
+/site/

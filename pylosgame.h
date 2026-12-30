@@ -1,166 +1,90 @@
 #ifndef PYLOSGAME_H
 #define PYLOSGAME_H
 
-#include <iosfwd>
 #include <vector>
 
-#include <boost/shared_ptr.hpp>
+/// What is at a place. This is also used for the two players
+enum class Marble { none, first, second };
 
-#include "pylosboard.h"
-#include "pyloscurrentmovestate.h"
-#include "pylosfwd.h"
-#include "pylosplayer.h"
-#include "pylospositionstate.h"
-#include "pyloswinner.h"
+/// In an advanced game, lines are important too
+enum class GameType { basic, advanced };
 
-namespace ribi {
-namespace pylos {
-
-///Pylos is a class for storing a Pylos game.
-///Games can be player in:\n
-///- Pylos notation: (Can)Do\n
-///- using Coordinats: (Can)Place, (Can)Move, (Can)Remove\n
-///Games can also be saved and loaded.
-struct Game
+/// A place in the pyramid. The lowest layer is 0 and has 4 x 4 places,
+/// the highest layer is 3 and has 1 place.
+/// The marble at (x, y) rests on the marbles from (x, y) to (x + 1, y + 1)
+struct Place
 {
-  ///Copy constructor
-  Game(const Game& rhs);
-
-  ///Create an Pylos game in the starting position.
-  Game(const boost::shared_ptr<Board>& board);
-
-  ///Create a mid-game Pylos.
-  Game(
-    const boost::shared_ptr<Board>& board,
-    const Player current_player,
-    const std::vector<pylos::Move>& move_history,
-    const boost::shared_ptr<CurrentMoveState>& current_move);
-
-  ///CanDo determines if a Pylos notation move is valid
-  bool CanDo(const std::string& s) const;
-
-  ///CanDo determines if a Pylos move is valid
-  bool CanDo(const pylos::Move& m) const;
-
-  ///CanRemove specifies if current player can remove one or
-  ///two marble(s) at the requested position(s).
-  bool CanRemove(const std::vector<Coordinat>& v) const;
-
-  ///CanSet tests if the current player can be set at the Coordinat
-  bool CanSet(const Coordinat& c) const;
-
-  ///CanTransfer specifies if current player can transfer
-  ///the marble at the specified coordinat for movement
-  bool CanTransfer(const Coordinat& c) const;
-
-  ///CanTransfer specifies if current player can transfer his marble
-  ///to a new, higher position
-  bool CanTransfer(
-    const Coordinat& from,
-    const Coordinat& to) const;
-
-  ///Do performs a move in Pylos notation
-  void Do(const std::string& s);
-
-  ///Do performs a Pylos move
-  void Do(const Move& m);
-
-  ///GetAllPossibleMoves returns all moves valid for the active player
-  const std::vector<Move> GetAllPossibleMoves() const noexcept;
-
-  ///GetBoard returns the board.
-  const boost::shared_ptr<Board>& GetBoard() const noexcept { return m_board; }
-
-  ///Obtain the current move's state
-  const boost::shared_ptr<CurrentMoveState> GetCurrentMove() const noexcept { return m_current_move; }
-
-  ///GetCurrentTurn returns whose turn it is now
-  Player GetCurrentTurn() const noexcept;
-
-  const std::vector<pylos::Move>& GetMoveHistory() const noexcept
-  {
-    return m_move_history;
-  }
-
-  ///MustRemove returns whether the current player
-  ///must remove one or two marbles
-  MustRemoveState GetMustRemove() const noexcept;
-
-  ///Obtain this class its version
-  static std::string GetVersion() noexcept;
-
-  ///Obtain this class its version history
-
-  ///GetWinner returns the winner.
-  Winner GetWinner() const noexcept;
-
-  ///IsValid returns if the current Pylos game is valid
-  //bool IsValid() const; //?Not used?
-
-  ///Load loads a game in Pylos notation
-  //void Load(const std::string& s) = 0;
-
-  ///Remove lets the current player remove one or two marbles
-  void Remove(const std::vector<Coordinat>& v);
-
-  ///Restart sets the game in its initial position.
-  void Restart();
-
-  ///Set makes m_current_players place his marble
-  ///at the specified position. After Place,
-  ///MustRemoveMarbles must be called to determine if
-  ///the current player must remove some marbles
-  void Set(const Coordinat& c);
-
-  ///ToStr converts Game its contents to a std::string
-  //const std::string ToStr() const = 0;
-
-  ///Transfer lets current player tranfer his marble to a new, higher position
-  void Transfer(
-    const Coordinat& from,
-    const Coordinat& to);
-
-  private:
-  Game() = delete;
-  ~Game() noexcept {}
-  friend void boost::checked_delete<>(      Game*) noexcept;
-  friend void boost::checked_delete<>(const Game*) noexcept;
-
-  boost::shared_ptr<Board> m_board;
-  boost::shared_ptr<CurrentMoveState> m_current_move;
-  Player m_current_player;
-  std::vector<pylos::Move> m_move_history;
-
-  ///Remove lets the current player remove one marble.
-  void Remove(const Coordinat& c);
-
-  ///TogglePlayer toggles between player1 and player2 and saves the current
-  ///move to the move history
-  void TogglePlayer();
-
-  friend bool operator==(const Game& lhs, const Game& rhs);
+  int layer;
+  int x;
+  int y;
 };
 
-bool operator==(const Game& lhs, const Game& rhs);
-bool operator!=(const Game& lhs, const Game& rhs);
+bool operator==(const Place& lhs, const Place& rhs);
 
-///CanLoadPylos determines if loading a Pylos game from file
-///will be successfull
-bool CanLoadPylos(const std::string& filename);
+/// All places in the pyramid, from the lowest to the highest layer
+std::vector<Place> get_all_places();
 
-///Create an advanced game at its initial position
-boost::shared_ptr<Game> CreateAdvancedGame();
+/// The rules of Pylos
+class PylosGame
+{
+public:
+  /// The number of marbles of each player
+  static constexpr int n_marbles{15};
 
-///Create a basic game at its initial position
-boost::shared_ptr<Game> CreateBasicGame();
+  explicit PylosGame(const GameType type = GameType::basic);
 
-///LoadPylos loads a Pylos game from file
-boost::shared_ptr<Game> LoadPylos(const std::string& filename);
+  /// Can the current player move this marble to a higher layer?
+  bool can_lift(const Place& from) const;
+  bool can_move(const Place& from, const Place& to) const;
 
-///PlayRandomPylosGame plays a random Pylos game and returns the winner.
-Winner PlayRandomGame(const boost::shared_ptr<Board>& board = boost::shared_ptr<Board>());
+  /// Can the current player place a new marble here?
+  bool can_place(const Place& place) const;
 
-} //~namespace Pylos
-} //~namespace ribi
+  /// Can the current player remove these one or two marbles?
+  bool can_remove(const std::vector<Place>& places) const;
+
+  void do_move(const Place& from, const Place& to);
+  void do_place(const Place& place);
+  void do_remove(const std::vector<Place>& places);
+
+  /// Whose turn is it?
+  Marble get_current_player() const { return m_current_player; }
+
+  Marble get_marble(const Place& place) const;
+
+  /// The number of marbles that a player can still place
+  int get_n_left(const Marble player) const;
+
+  /// The player that has won, if any
+  Marble get_winner() const;
+
+  /// Must the current player remove one or two marbles?
+  bool must_remove() const { return m_must_remove; }
+
+private:
+  Marble m_current_player;
+  std::vector<Marble> m_marbles;
+  bool m_must_remove;
+  GameType m_type;
+
+  /// The current player has put a marble here
+  void finish_move(const Place& place);
+
+  /// Does this marble complete a square, or, in an advanced game, a line?
+  bool has_formation(const Place& place) const;
+
+  /// Is there no marble that rests on this one?
+  bool is_free(const Place& place) const;
+
+  /// Would a marble be stable here?
+  bool is_stable(const Place& place) const;
+
+  /// Do all these places have a marble of this player?
+  bool is_owned(const std::vector<Place>& places, const Marble player) const;
+
+  void set_marble(const Place& place, const Marble marble);
+};
+
+Marble get_other(const Marble player);
 
 #endif // PYLOSGAME_H

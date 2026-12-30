@@ -1,313 +1,213 @@
-
-
 #include "pylosgame.h"
 
 #include <algorithm>
 #include <cassert>
-#include <cstdlib>
-#include <iostream>
-#include <random>
 
-#include <boost/numeric/conversion/cast.hpp>
-#include <boost/shared_ptr.hpp>
+namespace {
 
-#include "pylosboard.h"
-#include "pyloscurrentmovestate.h"
-
-#include "pylosmove.h"
-
-ribi::pylos::Game::Game(const Game& rhs)
-  : m_board(rhs.m_board->Clone()),
-    m_current_move(new CurrentMoveState(*rhs.m_current_move)),
-    m_current_player(rhs.m_current_player),
-    m_move_history(rhs.m_move_history)
+int get_layer_size(const int layer)
 {
-  assert(m_board != rhs.m_board);
-  assert(m_current_move != rhs.m_current_move);
+  return 4 - layer;
 }
 
-ribi::pylos::Game::Game(const boost::shared_ptr<Board> &board)
-  : m_board(board),
-    m_current_move(new CurrentMoveState),
-    m_current_player(Player::player1),
-    m_move_history{}
+bool is_valid(const Place& place)
 {
-  assert(m_board);
+  const int size{get_layer_size(place.layer)};
+  const bool is_x_valid{place.x >= 0 && place.x < size};
+  const bool is_y_valid{place.y >= 0 && place.y < size};
+  return is_x_valid && is_y_valid;
 }
 
-bool ribi::pylos::Game::CanDo(const pylos::Move& m) const
+int to_index(const Place& place)
 {
-  return m_board->CanDo(m,m_current_player);
+  assert(is_valid(place));
+  const std::vector<int> first_indices{0, 16, 25, 29};
+  return first_indices[place.layer] + (place.y * get_layer_size(place.layer)) + place.x;
 }
 
-bool ribi::pylos::Game::CanDo(const std::string& s) const
+/// The 2 x 2 places from this one to the bottom-right
+std::vector<Place> get_square(const Place& top_left)
 {
-  return m_board->CanDo(s,m_current_player);
-}
-
-bool ribi::pylos::Game::CanRemove(const std::vector<Coordinat>& v) const
-{
-  assert(!v.empty());
-  if (std::count_if(v.begin(),v.end(),
-    [this](const Coordinat& c)
-    {
-      return m_board->Get(c) != m_current_player;
-    }
-  ) > 0) return false;
-
-  return m_board->CanRemove(v, m_current_player);
-}
-
-bool ribi::pylos::Game::CanSet(const Coordinat& c) const
-{
-  return m_board->CanSet(c,m_current_player);
-}
-
-bool ribi::pylos::Game::CanTransfer(const Coordinat& c) const
-{
-  if (m_board->Get(c) != GetCurrentTurn()) return false;
-
-  return m_board->CanTransfer(c,m_current_player);
-}
-
-bool ribi::pylos::Game::CanTransfer(const Coordinat& from,
-  const Coordinat& to) const
-{
-  if (m_board->Get(from) != GetCurrentTurn()) return false;
-
-  return m_board->CanTransfer(from,to,m_current_player);
-}
-
-void ribi::pylos::Game::Do(const std::string& s)
-{
-  assert(CanDo(s));
-  Do(pylos::Move(s));
-}
-
-void ribi::pylos::Game::Do(const pylos::Move& m)
-{
-  assert(CanDo(m));
-  m_board->Do(m,m_current_player);
-  m_current_move->SetMove(m);
-  TogglePlayer();
-}
-
-boost::shared_ptr<ribi::pylos::Game> ribi::pylos::CreateAdvancedGame()
-{
-  boost::shared_ptr<Board> board(CreateAdvancedBoard());
-  return boost::shared_ptr<Game>(new Game(board));
-}
-
-boost::shared_ptr<ribi::pylos::Game> ribi::pylos::CreateBasicGame()
-{
-  boost::shared_ptr<Board> board(CreateBasicBoard());
-  return boost::shared_ptr<Game>(new Game(board));
-}
-
-const std::vector<ribi::pylos::Move> ribi::pylos::Game::GetAllPossibleMoves() const noexcept
-{
-  return m_board->GetAllPossibleMoves(m_current_player);
-}
-
-ribi::pylos::Player ribi::pylos::Game::GetCurrentTurn() const noexcept
-{
-  return m_current_player;
-}
-
-std::string ribi::pylos::Game::GetVersion() noexcept
-{
-  return "2.0";
-}
-
-ribi::pylos::Winner ribi::pylos::Game::GetWinner() const noexcept
-{
-  return m_board->GetWinner();
-}
-
-ribi::pylos::MustRemoveState ribi::pylos::Game::GetMustRemove() const noexcept
-{
-  return m_current_move->GetMustRemove();
-}
-
-ribi::pylos::Winner ribi::pylos::PlayRandomGame(const boost::shared_ptr<Board>& board)
-{
-  boost::shared_ptr<Game> p;
-  if (board)
+  std::vector<Place> square;
+  for (int i = 0; i != 4; ++i)
   {
-    p.reset(new Game(board->Clone()));
+    square.push_back({top_left.layer, top_left.x + (i % 2), top_left.y + (i / 2)});
   }
-  else
-  {
-    if ((std::rand() >> 4) % 2)
-      p.reset(new Game(CreateAdvancedBoard()));
-    else
-      p.reset(new Game(CreateBasicBoard()));
-  }
-  while (1)
-  {
-    if (p->GetWinner() != Winner::none)
-    {
-      return p->GetWinner();
-    }
-    //Choose algorithm to draw next move
-    if ((std::rand() >> 4) % 2)
-    {
-      //Use random move from GetAllPossibleMoves
-      const std::vector<Move> v = p->GetAllPossibleMoves();
-      const int i = std::rand() % v.size();
-      //TRACE(v[i]);
-      p->Do(v[i]);
-    }
-    else
-    {
-      //Use random coordinats and random responses
-      const Coordinat c = GetRandomCoordinat();
-      if (p->CanTransfer(c))
-      {
-        std::vector<pylos::Coordinat> v = pylos::GetAllCoordinats();
-        std::shuffle(std::begin(v),std::end(v),std::mt19937(std::rand()));
-        const std::size_t sz = v.size();
-        for (std::size_t i = 0; i!=sz; ++i)
-        {
-          if (p->CanTransfer(c,v[i]))
-          {
-            p->Transfer(c,v[i]);
-            break;
-          }
-        }
-      }
-      else if (p->CanSet(c))
-      {
-         p->Set(c);
-      }
-      while (p->GetMustRemove() != MustRemoveState::no)
-      {
-        std::vector<Coordinat> v;
-        v.push_back(GetRandomCoordinat());
-        if ((std::rand() >> 4) % 2) v.push_back(GetRandomCoordinat());
-        if (p->CanRemove(v)) p->Remove(v);
-      }
-    }
-  }
+  return square;
 }
 
-void ribi::pylos::Game::Remove(const Coordinat& c)
+/// The horizontal or vertical line through this place
+std::vector<Place> get_line(const Place& place, const bool is_horizontal)
 {
-  assert(GetMustRemove() != MustRemoveState::no);
-  assert(m_board->Get(c)==m_current_player);
-  assert(m_board->CanRemove(std::vector<Coordinat>(1,c),m_current_player));
-  m_board->Remove(std::vector<Coordinat>(1,c),m_current_player);
-  ///\warning: do not allow these lines: this method
-  ///is an internal function used by
-  ///void ribi::pylos::Game::Remove(const std::vector<Coordinat>& v).
-  //m_must_remove = false;
-  //TogglePlayer();
-
-}
-
-void ribi::pylos::Game::Remove(const std::vector<Coordinat>& v)
-{
-  //Cannot call RemoveMarbles(c), because this
-  //also toggles the player
-  assert(GetMustRemove() != MustRemoveState::no);
-  assert(CanRemove(v));
-  assert(v.size() == 1 || v.size() == 2);
-  assert(m_board->Get(v[0]) == m_current_player);
-  assert(v.size() == 1 || m_board->Get(v[1]) == m_current_player);
-  assert(v.size() == 1 || v[0] != v[1]);
-  //Proper ordering: v[0] must be marble above
-  if (v.size() == 2 && v[0].GetLayer() < v[1].GetLayer())
+  std::vector<Place> line;
+  for (int i = 0; i != get_layer_size(place.layer); ++i)
   {
-    std::vector<Coordinat> w(v);
-    std::swap(w[0],w[1]);
-    Remove(w); //Call the same method with different order
-    return;
+    line.push_back(is_horizontal ? Place{place.layer, i, place.y} : Place{place.layer, place.x, i});
   }
-  //Assert proper ordering
-  assert(v.size() == 1 || v[0].GetLayer() >= v[1].GetLayer());
-  std::for_each(v.begin(),v.end(),
-    [this](const Coordinat& c)
-    {
-      assert(m_board->Get(c)==m_current_player);
-      this->Remove(c);
-    }
-  );
-
-  ///Three lines below must be executed exactly once per move
-  m_current_move->SetRemove(v);
-  m_current_move->SetMustRemove(MustRemoveState::no);
-  TogglePlayer();
+  return line;
 }
 
-void ribi::pylos::Game::Set(const Coordinat& c)
+} // namespace
+
+bool operator==(const Place& lhs, const Place& rhs)
 {
-  //Set is always done as the first part of a Move
-  assert(CanSet(c));
+  return lhs.layer == rhs.layer && lhs.x == rhs.x && lhs.y == rhs.y;
+}
 
-  MustRemoveState must_remove = GetMustRemove();
-  assert(!must_remove && "Player must not remove a marble when placing a new one");
-  m_board->Set(c,m_current_player,must_remove);
-  if (must_remove != MustRemoveState::no) m_current_move->SetMustRemove(
-    ToMustRemoveState(m_current_player));
-
-  m_current_move->SetMoveSet(c);
-
-  if (must_remove != MustRemoveState::no)
+std::vector<Place> get_all_places()
+{
+  std::vector<Place> places;
+  for (int layer = 0; layer != 4; ++layer)
   {
-    const Player player = ToPlayer(m_board->Get(c));
-    m_current_move->SetMustRemove(ToMustRemoveState(player));
+    const int size{get_layer_size(layer)};
+    for (int i = 0; i != size * size; ++i) places.push_back({layer, i % size, i / size});
   }
-  else
+  return places;
+}
+
+Marble get_other(const Marble player)
+{
+  return player == Marble::first ? Marble::second : Marble::first;
+}
+
+PylosGame::PylosGame(const GameType type)
+  : m_current_player{Marble::first},
+    m_marbles(30, Marble::none),
+    m_must_remove{false},
+    m_type{type}
+{
+}
+
+bool PylosGame::can_lift(const Place& from) const
+{
+  const std::vector<Place> places{get_all_places()};
+  return std::any_of(places.begin(), places.end(), [&](const Place& to) { return can_move(from, to); });
+}
+
+bool PylosGame::can_move(const Place& from, const Place& to) const
+{
+  if (m_must_remove) return false;
+  if (to.layer <= from.layer) return false;
+  if (get_marble(from) != m_current_player) return false;
+  if (!is_free(from)) return false;
+  // The marble cannot rest on itself
+  PylosGame next{*this};
+  next.set_marble(from, Marble::none);
+  return next.is_stable(to);
+}
+
+bool PylosGame::can_place(const Place& place) const
+{
+  if (m_must_remove) return false;
+  if (get_n_left(m_current_player) == 0) return false;
+  return is_stable(place);
+}
+
+bool PylosGame::can_remove(const std::vector<Place>& places) const
+{
+  if (!m_must_remove) return false;
+  if (places.empty() || places.size() > 2) return false;
+  // Remove the highest marble first, as it can rest on the other one
+  std::vector<Place> sorted{places};
+  std::sort(sorted.begin(), sorted.end(), [](const Place& lhs, const Place& rhs) { return lhs.layer > rhs.layer; });
+  PylosGame next{*this};
+  for (const Place& place: sorted)
   {
-    //If player must not remove another marble,
-    //his/her turn is over
-    TogglePlayer();
+    if (next.get_marble(place) != m_current_player) return false;
+    if (!next.is_free(place)) return false;
+    next.set_marble(place, Marble::none);
   }
+  return true;
 }
 
-void ribi::pylos::Game::TogglePlayer()
+void PylosGame::do_move(const Place& from, const Place& to)
 {
-  assert(!m_current_move->GetMustRemove()
-    && "First the current player must remove one or two marbles");
-  m_move_history.push_back(m_current_move->GetMove());
-  m_current_move.reset(new CurrentMoveState);
-  m_current_player = (m_current_player == Player::player1 ? Player::player2 : Player::player1);
+  assert(can_move(from, to));
+  set_marble(from, Marble::none);
+  finish_move(to);
 }
 
-void ribi::pylos::Game::Transfer(
-    const Coordinat& from,
-    const Coordinat& to)
+void PylosGame::do_place(const Place& place)
 {
-  assert(CanTransfer(from,to));
+  assert(can_place(place));
+  finish_move(place);
+}
 
-  m_board->Remove(std::vector<Coordinat>(1,from),m_current_player);
-  MustRemoveState must_remove = MustRemoveState::no;
-  m_board->Set(to,m_current_player,must_remove);
+void PylosGame::do_remove(const std::vector<Place>& places)
+{
+  assert(can_remove(places));
+  for (const Place& place: places) set_marble(place, Marble::none);
+  m_must_remove = false;
+  m_current_player = get_other(m_current_player);
+}
 
-  m_current_move->SetMoveTransfer(from,to);
+void PylosGame::finish_move(const Place& place)
+{
+  set_marble(place, m_current_player);
+  m_must_remove = has_formation(place);
+  if (!m_must_remove) m_current_player = get_other(m_current_player);
+}
 
-  if (must_remove != MustRemoveState::no)
+Marble PylosGame::get_marble(const Place& place) const
+{
+  return m_marbles[to_index(place)];
+}
+
+int PylosGame::get_n_left(const Marble player) const
+{
+  return n_marbles - static_cast<int>(std::count(m_marbles.begin(), m_marbles.end(), player));
+}
+
+Marble PylosGame::get_winner() const
+{
+  const Marble top{get_marble({3, 0, 0})};
+  if (top != Marble::none) return top;
+  if (m_must_remove || get_n_left(m_current_player) != 0) return Marble::none;
+  // The current player has no marbles left, so he/she must move one up
+  const std::vector<Place> places{get_all_places()};
+  const bool can_do_something{std::any_of(places.begin(), places.end(), [this](const Place& place) { return can_lift(place); })};
+  return can_do_something ? Marble::none : get_other(m_current_player);
+}
+
+bool PylosGame::has_formation(const Place& place) const
+{
+  const Marble player{get_marble(place)};
+  for (int i = 0; i != 4; ++i)
   {
-    const Player player = ToPlayer(m_board->Get(to));
-    m_current_move->SetMustRemove(ToMustRemoveState(player));
+    const Place top_left{place.layer, place.x - (i % 2), place.y - (i / 2)};
+    if (is_owned(get_square(top_left), player)) return true;
   }
-  else
+  if (m_type == GameType::basic || place.layer > 1) return false;
+  const bool has_row{is_owned(get_line(place, true), player)};
+  const bool has_column{is_owned(get_line(place, false), player)};
+  return has_row || has_column;
+}
+
+bool PylosGame::is_free(const Place& place) const
+{
+  for (const Place& above: get_square({place.layer + 1, place.x - 1, place.y - 1}))
   {
-    //If player must not remove another marble,
-    //his/her turn is over
-    TogglePlayer();
+    if (is_valid(above) && get_marble(above) != Marble::none) return false;
   }
+  return true;
 }
 
-bool ribi::pylos::operator==(const Game& lhs, const Game& rhs)
+bool PylosGame::is_owned(const std::vector<Place>& places, const Marble player) const
 {
-  return *lhs.m_board          == *rhs.m_board
-    &&   *lhs.m_current_move   == *rhs.m_current_move
-    &&    lhs.m_current_player ==  rhs.m_current_player
-    &&    lhs.m_move_history   ==  rhs.m_move_history;
+  return std::all_of(places.begin(), places.end(),
+    [&](const Place& place) { return is_valid(place) && get_marble(place) == player; });
 }
 
-bool ribi::pylos::operator!=(const Game& lhs, const Game& rhs)
+bool PylosGame::is_stable(const Place& place) const
 {
-  return !(lhs == rhs);
+  if (get_marble(place) != Marble::none) return false;
+  if (place.layer == 0) return true;
+  const std::vector<Place> below{get_square({place.layer - 1, place.x, place.y})};
+  return std::all_of(below.begin(), below.end(),
+    [this](const Place& other) { return get_marble(other) != Marble::none; });
+}
+
+void PylosGame::set_marble(const Place& place, const Marble marble)
+{
+  m_marbles[to_index(place)] = marble;
 }

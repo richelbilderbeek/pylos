@@ -9,12 +9,17 @@ extra_javascript = [
   "javascripts/goatcounter.js",
 ]
 
+# The theme of the website matches the theme of the game
+extra_css = [
+  "stylesheets/pylos.css",
+]
+
 nav = [
   { "Start" = "README.md"},
-  "build.md",
-  "manual.md",
   "play.md",
   { "Screenshots" = "screenshots.md" },
+  { "Requirements" = "requirements.md" },
+  "build.md",
   { "History" = "history.md" },
   { "Devlog" = "devlog.md" },
 ]
@@ -22,10 +27,10 @@ nav = [
 [project.theme]
 # https://zensical.org/docs/setup/basics/?h=theme#theme-variant
 variant = "classic"
-palette.primary = "indigo"
+palette.primary = "custom"
 
-favicon = "sprite_player1.png"
-logo = "sprite_player1.png"
+favicon = "pylos.svg"
+logo = "pylos.svg"
 
 # https://zensical.org/docs/setup/language/
 language = "en"
