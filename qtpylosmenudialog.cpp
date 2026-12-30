@@ -193,15 +193,12 @@ void ribi::pylos::QtPylosMenuDialog::Test() noexcept
     if (is_tested) return;
     is_tested = true;
   }
-  #ifdef FIX_ISSUE_234
-  const boost::shared_ptr<QtPylosGameWidget> p(new QtPylosGameWidget);
+  const auto p = std::make_shared<QtPylosGameWidget>();
   assert(p);
   //Set the game type
   p->StartBasic();
   p->SetColorSchemeBlackWhite();
-  const boost::shared_ptr<QtPylosMainDialog> d{new QtPylosMainDialog(p)};
-  //const QtPylosMainDialog d(p);
-  assert(!d->GetVersion().empty());
-  #endif // FIX_ISSUE_234
+  const QtPylosMainDialog d(p);
+  assert(!d.GetVersion().empty());
 }
 #endif
